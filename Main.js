@@ -16,6 +16,7 @@ function applyTheme(isDark) {
     document.body.classList.toggle("dark", isDark);
     themeToggleBtn.innerHTML = isDark ? "&#9728;" : "&#127769;"; // sun : moon
     themeToggleBtn.title = isDark ? "Switch to light mode" : "Switch to dark mode";
+    themeToggleBtn.setAttribute("aria-label", themeToggleBtn.title);
 }
 
 // Respect a saved choice first; otherwise fall back to the OS-level preference
@@ -244,7 +245,7 @@ function renderFilterBar(items) {
 
     let allPill = document.createElement("button");
     allPill.type = "button";
-    allPill.classList.add("filter-pill");
+    allPill.classList.add("filter-pill", "filter-pill-all");
     if (activeFilter === "All") allPill.classList.add("active");
     allPill.innerHTML = "All";
     allPill.addEventListener("click", () => {
@@ -259,7 +260,7 @@ function renderFilterBar(items) {
         pill.classList.add("filter-pill");
         pill.style.setProperty("--pill-color", hashColor(cat));
         if (cat === activeFilter) pill.classList.add("active");
-        pill.innerHTML = cat;
+        pill.innerHTML = escapeHtml(cat);
         pill.addEventListener("click", () => {
             activeFilter = cat === activeFilter ? "All" : cat;
             updateElements();
@@ -341,6 +342,8 @@ function enterEditMode(item, innerDiv, heading) {
     });
 
     innerDiv.replaceChild(editInput, heading);
+    let card = innerDiv.closest(".task");
+    if (card) card.draggable = false;
     editInput.focus();
     editInput.select();
 }
@@ -410,6 +413,18 @@ function updateElements() {
     renderFilterBar(listArr);
     displayPanel.innerHTML = ""; // clear before re-render to avoid duplicates
 
+    if (listArr.length === 0) {
+        let emptyState = document.createElement("div");
+        emptyState.classList.add("empty-state");
+        emptyState.innerHTML = `
+            <span class="empty-icon" aria-hidden="true">&#10024;</span>
+            <p class="empty-title">Your list is clear</p>
+            <p class="empty-hint">Add a task above to start tracking your flow.</p>
+        `;
+        displayPanel.appendChild(emptyState);
+        return;
+    }
+
     listArr.forEach((item, index) => {
         let category = item.category || "Uncategorized";
 
@@ -457,20 +472,26 @@ function updateElements() {
         reorderControls.appendChild(downBtn);
 
         let innerDiv = document.createElement("div");
+        innerDiv.classList.add("task-content");
+
+        let metaRow = document.createElement("div");
+        metaRow.classList.add("task-meta");
 
         let badge = document.createElement("span");
         badge.classList.add("category-badge");
         badge.style.setProperty("--badge-color", hashColor(category));
-        badge.innerHTML = category;
-        innerDiv.appendChild(badge);
+        badge.innerHTML = escapeHtml(category);
+        metaRow.appendChild(badge);
 
         if (item.dueDate) {
             let dueBadge = document.createElement("span");
             dueBadge.classList.add("due-badge", `due-${dueStatus}`);
             let label = dueStatus === "overdue" ? "Overdue: " : dueStatus === "today" ? "Due today" : "Due ";
             dueBadge.innerHTML = dueStatus === "today" ? label : label + formatDueDate(item.dueDate);
-            innerDiv.appendChild(dueBadge);
+            metaRow.appendChild(dueBadge);
         }
+
+        innerDiv.appendChild(metaRow);
 
         let heading = document.createElement("h2");
         heading.innerHTML = highlightMatch(item.text, searchQuery);
@@ -483,8 +504,9 @@ function updateElements() {
         let editBtn = document.createElement("button");
         editBtn.innerHTML = "&#9998;"; // pencil
         editBtn.type = "button";
-        editBtn.classList.add("edit-btn");
+        editBtn.classList.add("action-btn", "edit-btn");
         editBtn.title = "Edit task";
+        editBtn.setAttribute("aria-label", "Edit task");
         editBtn.addEventListener("click", () => {
             enterEditMode(item, innerDiv, heading);
         });
@@ -492,8 +514,9 @@ function updateElements() {
         let completeBtn = document.createElement("button");
         completeBtn.innerHTML = item.completed ? "&#8635;" : "&#10003;";
         completeBtn.type = "button";
-        completeBtn.classList.add("complete-btn");
+        completeBtn.classList.add("action-btn", "complete-btn");
         completeBtn.title = item.completed ? "Mark as not done" : "Mark as complete";
+        completeBtn.setAttribute("aria-label", completeBtn.title);
         completeBtn.addEventListener("click", () => {
             let items = getItems();
             let target = items.find((e) => e.id === item.id);
@@ -503,13 +526,20 @@ function updateElements() {
         });
 
         let delBtn = document.createElement("button");
-        delBtn.innerHTML = "X";
+        delBtn.innerHTML = "&times;";
         delBtn.type = "button";
-        delBtn.classList.add("delete");
+        delBtn.classList.add("action-btn", "delete");
         delBtn.title = "Delete task";
+        delBtn.setAttribute("aria-label", "Delete task");
         delBtn.addEventListener("click", () => {
             deleteWithUndo(item, index);
         });
+
+        let actionControls = document.createElement("div");
+        actionControls.classList.add("task-actions");
+        actionControls.appendChild(editBtn);
+        actionControls.appendChild(completeBtn);
+        actionControls.appendChild(delBtn);
 
         division.addEventListener("dragstart", () => {
             division.classList.add("dragging");
@@ -522,9 +552,7 @@ function updateElements() {
 
         division.appendChild(reorderControls);
         division.appendChild(innerDiv);
-        division.appendChild(editBtn);
-        division.appendChild(completeBtn);
-        division.appendChild(delBtn);
+        division.appendChild(actionControls);
         displayPanel.appendChild(division);
     });
 }

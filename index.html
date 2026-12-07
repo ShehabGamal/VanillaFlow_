@@ -1,6 +1,9 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="en">
 
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VanillaFlow_</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,14 +16,14 @@
     <h1>VanillaFlow<span class="cursor">_</span></h1>
     <p class="page-subtitle">Small steps, tracked well.</p>
   </header>
-  <form class="form">
-    <input type="text" class="input" placeholder="What needs doing?">
-    <input type="text" class="category-input" list="category-list" placeholder="Category (optional)">
+  <form class="form" aria-label="Add new task">
+    <input type="text" class="input" placeholder="What needs doing?" aria-label="Task description">
+    <input type="text" class="category-input" list="category-list" placeholder="Category (optional)" aria-label="Category">
     <datalist id="category-list"></datalist>
-    <input type="date" class="date-input" title="Due date (optional)">
+    <input type="date" class="date-input" title="Due date (optional)" aria-label="Due date">
     <input type="submit" class="add" value="Add Task">
   </form>
-  <div class="tasks">    
+  <div class="tasks" aria-live="polite">
   </div>
   <script src="Main.js"></script>
 </body>
