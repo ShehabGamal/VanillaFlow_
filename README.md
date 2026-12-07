@@ -20,12 +20,13 @@ I built this collaboratively with **Claude (Anthropic's Sonnet 5 model)**, which
 - **Animated progress bar** — "X of Y done," color-shifts from red to green as completion increases
 - **Undo delete** — a toast with a 5-second countdown to restore a deleted task
 - **Dark mode** — toggle persisted to `localStorage`, built entirely on CSS custom properties
+- **Fully responsive UI** — adaptive CSS Grid & Flexbox layouts across phones, tablets, laptops, and large monitors
 - All state lives in `localStorage` — no backend, no build step
 
 ## Tech Stack
 
 - HTML5
-- CSS3 — custom properties for theming, flexbox layout, keyframe animations, no framework
+- CSS3 — custom properties for theming, CSS Grid & Flexbox responsive layouts, keyframe animations, no framework
 - Vanilla JavaScript (ES6+) — no libraries, no bundler
 
 ## Getting Started
@@ -35,14 +36,14 @@ git clone <repo-url>
 cd todo-app
 ```
 
-Then just open `Index.html` in a browser — no server, no install, no build step.
+Then just open `index.html` in a browser — no server, no install, no build step.
 
 ## Project Structure
 
 ```
 .
-├── Index.html   # Markup
-├── Style.css     # Styling, theming (CSS variables), animations
+├── index.html   # Markup
+├── Style.css    # Styling, theming (CSS variables), responsive breakpoints, animations
 ├── Main.js      # App logic: state, rendering, all interactions
 └── README.md
 ```
@@ -61,7 +62,7 @@ Then just open `Index.html` in a browser — no server, no install, no build ste
 
 ## Credits
 
-Built by Shehab Gamal. Expanded and refined with the help of **Claude (Anthropic, Sonnet 5)**.
+Built by Shehab Gamal. Expanded and refined with the help of **Claude (Anthropic, Sonnet 5)**, with UI polish and full cross-device responsiveness crafted with **Gemini (Google, Gemini 4 Carbon)**.
 
 ## Special Thanks
 
